@@ -394,6 +394,28 @@ function payOf(b){
 }
 
 /* ═══════════ 정규화 ═══════════ */
+/* 글자에서 프로그램을 읽어냅니다. 못 읽으면 빈 문자열 — normalizeProgram과 달리
+   원문을 그대로 돌려주지 않습니다. 메모에서 찾을 때 씁니다. */
+function matchProgram(txt){
+  if(!txt) return '';
+  /* 링크는 먼저 떼어냅니다 — 주소 안의 글자가 fan·basic 같은 말에 걸리지 않게 */
+  var s=String(txt).replace(/https?:\/\/\S+/g,' ').toLowerCase();
+  if(s.indexOf('부채')!==-1||s.indexOf('캘리그라피')!==-1||s.indexOf('calligraphy')!==-1||s.indexOf('fan painting')!==-1) return '부채 그림 & 캘리그라피 클래스';
+  if(s.indexOf('바디')!==-1||s.indexOf('body')!==-1||s.indexOf('데콜테')!==-1||s.indexOf('décolleté')!==-1||s.indexOf('decollete')!==-1||s.indexOf('décollete')!==-1) return '바디 케어';
+  if(s.indexOf('미백')!==-1||s.indexOf('whitening')!==-1) return '미백 케어';
+  if(s.indexOf('속눈썹')!==-1||s.indexOf('lash perm')!==-1||s.indexOf('eyelash')!==-1) return '속눈썹펌';
+  if(s.indexOf('프리미엄')!==-1||s.indexOf('premium')!==-1) return '프리미엄 케어 60분';
+  if(s.indexOf('컨설팅')!==-1||s.indexOf('consult')!==-1) return '퍼스널 피부 컨설팅 90분';
+  if(s.indexOf('시그니처')!==-1||s.indexOf('signature')!==-1||s.indexOf('기본')!==-1||s.indexOf('베이직')!==-1||s.indexOf('basic')!==-1) return '기본 케어 50분';
+  var num=s.match(/(\d{2,3})\s*(분|min|mins|minute|minutes)/);
+  if(num){
+    var n=parseInt(num[1]);
+    if(n>=85) return '퍼스널 피부 컨설팅 90분';
+    if(n>=55) return '프리미엄 케어 60분';
+    if(n>=45) return '기본 케어 50분';
+  }
+  return '';
+}
 function normalizeProgram(p){
   if(!p) return p;
   var s=String(p).toLowerCase();
@@ -546,6 +568,14 @@ onValue(ref(db,'bookings'),(snap)=>{
     if(!b.id) b.id=key;                                   // 외부 스크립트가 넣은 레코드
     b.pax=parseInt(b.pax)||1;
     b.program=normalizeProgram(b.program||b.service);      // Airbnb는 service 필드
+    /* 프로그램 칸이 비거나 우리 목록에 없는 말이면 — 상품명·메모에서 찾아봅니다.
+       Airbnb는 상품명을 메모에만 넣어 보내서, 이게 없으면 전부 3층으로 들어갑니다. */
+    b.programGuessed=false;
+    if(!b.program||!PROGRAM_DUR[b.program]){
+      var hint=matchProgram([b.service,b.title,b.productName,b.listing,b.note,b.memo]
+                            .filter(Boolean).join(' '));
+      if(hint){ b.program=hint; b.programGuessed=true; }
+    }
     var ip=b.startIso?isoParts(b.startIso):null;
     var t=parseTime(b.slot)||parseTime(b.time)||(ip?ip.slot:null);
     if(t) b.slot=t;
@@ -598,7 +628,7 @@ function bkMini(b){
   var ov=isValidSlot(b.slot)&&bksOverlap(b.date,toMin(b.slot),dur,b.room,b.id).length>0;
   var timeStr=isValidSlot(b.slot)?b.slot+'–'+toStr(toMin(b.slot)+dur):'??:??';
   var isClass=b.program&&CLASS_PROGRAMS.indexOf(b.program)!==-1;
-  var progTag=b.program?'<span class="btag '+(isClass?'btag-class':'')+'">'+(isClass?'🎨 ':'')+esc(b.program)+'</span>':'';
+  var progTag=b.program?'<span class="btag '+(isClass?'btag-class':'')+'">'+(isClass?'🎨 ':'')+esc(b.program)+(b.programGuessed?' 📝':'')+'</span>':'';
   var pay=payOf(b);
   var payTag='<span class="btag btag-pay '+PAY_CLS[pay]+'">'+PAY_LABEL[pay]+'</span>';
   var ovTag=ov?'<span class="btag btag-ov">⚠ 겹침</span>':'';
