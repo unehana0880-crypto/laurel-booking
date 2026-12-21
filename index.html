@@ -86,6 +86,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--dark
 .src-ig{background:#FEF0F6;color:#B02060;}
 .src-wa{background:#E8F8EE;color:#1A8035;}
 .src-web{background:var(--green-bg);color:var(--green);}
+.src-ai{background:#E2F4F1;color:#0E8F7E;}
 .src-kkt{background:#FEF9D6;color:#7A6500;}
 .src-abnb{background:#FFE8EC;color:#C4204A;}
 .src-mail{background:#E9F0FA;color:#2B5EA7;}
@@ -311,7 +312,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green);background:whi
         <select id="mProgram" onchange="onProgramChange()"><option value="">모름/미정</option><option>기본 케어 50분</option><option>프리미엄 케어 60분</option><option>퍼스널 피부 컨설팅 90분</option><option>바디 케어</option><option>미백 케어</option><option>속눈썹펌</option><option>부채 그림 &amp; 캘리그라피 클래스</option></select>
       </div>
       <div class="fg"><label>예약 경로</label>
-        <select id="mSource" onchange="onSourceChange()"><option value="">선택</option><option>Airbnb</option><option>Klook</option><option>KKday</option><option>Instagram DM</option><option>WhatsApp</option><option>Website</option><option>이메일</option><option>Frip</option><option>솜씨당</option><option>Naver</option><option>Trazy</option><option>체험단</option><option>직접 방문</option><option>기타</option></select>
+        <select id="mSource" onchange="onSourceChange()"><option value="">선택</option><option>Airbnb</option><option>Klook</option><option>KKday</option><option>Instagram DM</option><option>WhatsApp</option><option>Website</option><option>이메일</option><option>Frip</option><option>솜씨당</option><option>Naver</option><option>Trazy</option><option>체험단</option><option>직접 방문</option><option>챗GPT / AI</option><option>기타</option></select>
       </div>
       <div class="fg"><label>결제</label>
         <div class="pay-picker">
@@ -369,7 +370,7 @@ function zoneLabel(r){ return ZONE_LABEL[r]||(r+'인'); }
 var PROGRAM_DUR={'기본 케어 50분':50,'프리미엄 케어 60분':60,'퍼스널 피부 컨설팅 90분':90,'바디 케어':90,'미백 케어':50,'속눈썹펌':60,'부채 그림 & 캘리그라피 클래스':60};
 var DEFAULT_DUR=60;
 
-var SRC_CLS={'Airbnb':'src-abnb','Klook':'src-klook','KKday':'src-klook','Instagram DM':'src-ig','WhatsApp':'src-wa','Website':'src-web','KakaoTalk':'src-kkt','Frip':'src-web','솜씨당':'src-web','Naver':'src-web','Trazy':'src-klook','이메일':'src-mail','체험단':'src-trial'};
+var SRC_CLS={'Airbnb':'src-abnb','Klook':'src-klook','KKday':'src-klook','Instagram DM':'src-ig','WhatsApp':'src-wa','Website':'src-web','KakaoTalk':'src-kkt','Frip':'src-web','솜씨당':'src-web','Naver':'src-web','Trazy':'src-klook','이메일':'src-mail','체험단':'src-trial','챗GPT / AI':'src-ai'};
 var CLASS_PROGRAMS=['부채 그림 & 캘리그라피 클래스'];
 
 /* ★ 결제 상태
@@ -450,6 +451,8 @@ function normalizeSource(s){
   if(v==='acuity') return 'Website';   // Acuity = 웹사이트 예약
   if(v==='klook') return 'Klook';
   if(v==='email'||v==='e-mail'||v==='mail'||v==='gmail'||v==='메일') return '이메일';
+  /* 챗GPT·AI 로 알고 오신 손님 — 적는 사람마다 표기가 달라서 한 가지로 모읍니다 */
+  if(v==='chatgpt'||v==='chat gpt'||v==='gpt'||v==='ai'||v==='챗gpt'||v==='챗지피티'||v==='ai 챗지피티'||v==='perplexity'||v==='gemini'||v==='claude') return '챗GPT / AI';
   return s;
 }
 /* ISO 문자열이 타임존(Z·+09:00)을 달고 오면 로컬 시각으로 환산한다.
